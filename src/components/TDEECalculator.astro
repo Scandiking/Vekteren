@@ -91,6 +91,8 @@
       </div>
     </div>
 
+    <p id="tdee-floor-note" class="hidden text-sm text-gray-700 dark:text-gray-300 mt-4"></p>
+
     <p class="text-xs text-gray-400 dark:text-gray-500 mt-4">
       Basert på Mifflin-St Jeor-formelen. Verdiene er estimater – individuelle forskjeller forekommer.
     </p>
@@ -102,42 +104,71 @@
 </div>
 
 <script>
+  import { heightLooksLikeMetres, hideResultOnChange, readNumber, showError } from '../lib/formValidation';
+
   const form = document.getElementById('tdee-form') as HTMLFormElement;
   const result = document.getElementById('tdee-result')!;
   const errorMsg = document.getElementById('tdee-error')!;
+  const floorNote = document.getElementById('tdee-floor-note')!;
+
+  // Common guideline for the lowest intake without medical follow-up.
+  const MIN_KCAL: Record<string, number> = { mann: 1500, kvinne: 1200 };
+
+  hideResultOnChange(form, result);
 
   form.addEventListener('submit', (e) => {
     e.preventDefault();
     const data = new FormData(form);
-
     const kjonn = data.get('kjonn') as string;
-    const alder = parseFloat(data.get('alder') as string);
-    const hoyde = parseFloat(data.get('hoyde') as string);
-    const vekt = parseFloat(data.get('vekt') as string);
     const aktivitet = parseFloat(data.get('aktivitet') as string);
 
-    if (!kjonn || isNaN(alder) || isNaN(hoyde) || isNaN(vekt) || isNaN(aktivitet)) {
-      errorMsg.classList.remove('hidden');
-      result.classList.add('hidden');
+    if (heightLooksLikeMetres('hoyde')) {
+      showError(errorMsg, result, 'Skriv høyden i centimeter, for eksempel 175.');
       return;
+    }
+
+    const alder = readNumber({ id: 'alder', label: 'Alder', min: 15, max: 100, unit: 'år' });
+    const hoyde = readNumber({ id: 'hoyde', label: 'Høyde', min: 100, max: 250, unit: 'cm' });
+    const vekt = readNumber({ id: 'vekt', label: 'Vekt', min: 30, max: 300, unit: 'kg' });
+    if ('error' in alder) return showError(errorMsg, result, alder.error);
+    if ('error' in hoyde) return showError(errorMsg, result, hoyde.error);
+    if ('error' in vekt) return showError(errorMsg, result, vekt.error);
+    if (!kjonn || isNaN(aktivitet)) {
+      return showError(errorMsg, result, 'Fyll inn alle feltene med gyldige verdier.');
     }
 
     errorMsg.classList.add('hidden');
 
     // Mifflin-St Jeor
     const bmr = kjonn === 'mann'
-      ? 10 * vekt + 6.25 * hoyde - 5 * alder + 5
-      : 10 * vekt + 6.25 * hoyde - 5 * alder - 161;
+      ? 10 * vekt.value + 6.25 * hoyde.value - 5 * alder.value + 5
+      : 10 * vekt.value + 6.25 * hoyde.value - 5 * alder.value - 161;
 
     const tdee = Math.round(bmr * aktivitet);
     const bmrRounded = Math.round(bmr);
+    const minKcal = MIN_KCAL[kjonn] ?? 1500;
+
+    // Never suggest an intake below the floor; say so when it kicks in.
+    let clamped = false;
+    const goal = (kcal: number) => {
+      if (kcal < minKcal) {
+        clamped = true;
+        return `${minKcal} kcal*`;
+      }
+      return `${kcal} kcal`;
+    };
 
     document.getElementById('bmr-value')!.textContent = `${bmrRounded} kcal`;
     document.getElementById('tdee-value')!.textContent = `${tdee} kcal`;
-    document.getElementById('goal-aggressive')!.textContent = `${tdee - 500} kcal`;
-    document.getElementById('goal-moderate')!.textContent = `${tdee - 250} kcal`;
+    document.getElementById('goal-aggressive')!.textContent = goal(tdee - 500);
+    document.getElementById('goal-moderate')!.textContent = goal(tdee - 250);
     document.getElementById('goal-maintain')!.textContent = `${tdee} kcal`;
     document.getElementById('goal-gain')!.textContent = `${tdee + 250} kcal`;
+
+    floorNote.textContent = clamped
+      ? `* Underskuddet ville gitt under ${minKcal} kcal per dag. Så lavt inntak bør bare skje i samråd med lege, så forslaget er satt til ${minKcal} kcal. Med lavt energibehov gir mer aktivitet ofte mer enn å kutte mer i maten.`
+      : '';
+    floorNote.classList.toggle('hidden', !clamped);
 
     result.classList.remove('hidden');
     result.scrollIntoView({ behavior: 'smooth', block: 'nearest' });

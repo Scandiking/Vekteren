@@ -13,7 +13,7 @@ Det er lett å konkludere med at nyttårsforsett er bortkastet tid. Det er fakti
 
 Psykologen John Norcross har forsket på nyttårsforsett i flere tiår, og et av hans mest siterte funn snur den vanlige historien på hodet: folk som setter seg et konkret nyttårsforsett om en endring, lykkes oftere med den endringen enn folk som vil gjøre akkurat samme endring, men uten å knytte den til nyttår.¹ I en av studiene hans holdt 46 % av «resolverne» seg til målet etter seks måneder, mot 4 % av de som ønsket samme endring uten å gjøre det til et forsett.
 
-Samtidig viser den samme forskningen at *de fleste* som setter seg forsett, likevel glipper innen våren – rundt 40 % har falt av etter seks måneder, og mye av fallet skjer allerede i januar og februar.² Begge ting er altså sanne: forsettet hjelper – men det er ikke nok i seg selv.
+Samtidig viser den samme forskningen at *de fleste* som setter seg forsett, likevel glipper innen våren. I en tidligere studie holdt bare rundt 40 % fortsatt etter seks måneder, og mye av frafallet skjedde allerede i januar og februar.² Begge ting er altså sanne: forsettet hjelper – men det er ikke nok i seg selv.
 
 ## Hvorfor 1. januar faktisk er et godt startpunkt
 

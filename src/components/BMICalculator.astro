@@ -81,6 +81,8 @@
 </div>
 
 <script>
+  import { heightLooksLikeMetres, hideResultOnChange, readNumber, showError } from '../lib/formValidation';
+
   const form = document.getElementById('bmi-form') as HTMLFormElement;
   const result = document.getElementById('bmi-result')!;
   const errorMsg = document.getElementById('bmi-error')!;
@@ -93,22 +95,26 @@
     return 'Fedme (klasse II+)';
   }
 
+  hideResultOnChange(form, result);
+
   form.addEventListener('submit', (e) => {
     e.preventDefault();
-    const hoyde = parseFloat((document.getElementById('bmi-hoyde') as HTMLInputElement).value);
-    const vekt = parseFloat((document.getElementById('bmi-vekt') as HTMLInputElement).value);
 
-    if (isNaN(hoyde) || isNaN(vekt) || hoyde <= 0 || vekt <= 0) {
-      errorMsg.classList.remove('hidden');
-      result.classList.add('hidden');
+    if (heightLooksLikeMetres('bmi-hoyde')) {
+      showError(errorMsg, result, 'Skriv høyden i centimeter, for eksempel 175.');
       return;
     }
 
+    const hoyde = readNumber({ id: 'bmi-hoyde', label: 'Høyde', min: 100, max: 250, unit: 'cm' });
+    const vekt = readNumber({ id: 'bmi-vekt', label: 'Vekt', min: 30, max: 300, unit: 'kg' });
+    if ('error' in hoyde) return showError(errorMsg, result, hoyde.error);
+    if ('error' in vekt) return showError(errorMsg, result, vekt.error);
+
     errorMsg.classList.add('hidden');
 
-    const bmi = vekt / Math.pow(hoyde / 100, 2);
+    const bmi = vekt.value / Math.pow(hoyde.value / 100, 2);
 
-    document.getElementById('bmi-value')!.textContent = bmi.toFixed(1);
+    document.getElementById('bmi-value')!.textContent = bmi.toFixed(1).replace('.', ',');
     document.getElementById('bmi-category')!.textContent = getBMICategory(bmi);
 
     result.classList.remove('hidden');

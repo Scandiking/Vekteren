@@ -62,6 +62,8 @@ const path = Astro.url.pathname;
       <button
         id="mobile-menu-btn"
         aria-label="Åpne meny"
+        aria-expanded="false"
+        aria-controls="mobile-menu"
         class="md:hidden p-2 rounded-lg text-gray-500 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
       >
         <svg id="icon-hamburger" xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
@@ -122,18 +124,20 @@ const path = Astro.url.pathname;
   const hamburgerIcon = document.getElementById('icon-hamburger');
   const closeIcon = document.getElementById('icon-close');
 
+  function setMenuOpen(open: boolean) {
+    mobileMenu?.classList.toggle('hidden', !open);
+    hamburgerIcon?.classList.toggle('hidden', open);
+    closeIcon?.classList.toggle('hidden', !open);
+    mobileBtn?.setAttribute('aria-expanded', String(open));
+    mobileBtn?.setAttribute('aria-label', open ? 'Lukk meny' : 'Åpne meny');
+  }
+
   mobileBtn?.addEventListener('click', () => {
-    const nowHidden = mobileMenu?.classList.toggle('hidden');
-    hamburgerIcon?.classList.toggle('hidden', !nowHidden);
-    closeIcon?.classList.toggle('hidden', nowHidden);
+    setMenuOpen(mobileMenu?.classList.contains('hidden') ?? false);
   });
 
   // Close on nav link click
   mobileMenu?.querySelectorAll('a').forEach(link => {
-    link.addEventListener('click', () => {
-      mobileMenu.classList.add('hidden');
-      hamburgerIcon?.classList.remove('hidden');
-      closeIcon?.classList.add('hidden');
-    });
+    link.addEventListener('click', () => setMenuOpen(false));
   });
 </script>

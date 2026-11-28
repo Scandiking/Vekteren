@@ -6,6 +6,18 @@ export default {
   darkMode: 'class',
   theme: {
     extend: {
+      // Shades used for text get mode-specific values (see global.css) so they
+      // keep WCAG AA contrast (4.5:1) against both light and dark backgrounds.
+      colors: {
+        orange: {
+          500: 'rgb(var(--c-orange-500) / <alpha-value>)',
+          600: 'rgb(var(--c-orange-600) / <alpha-value>)',
+        },
+        gray: {
+          400: 'rgb(var(--c-gray-400) / <alpha-value>)',
+          500: 'rgb(var(--c-gray-500) / <alpha-value>)',
+        },
+      },
       fontFamily: {
         sans: ['Inter', 'ui-sans-serif', 'system-ui', '-apple-system', 'sans-serif'],
       },

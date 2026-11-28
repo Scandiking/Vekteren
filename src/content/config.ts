@@ -6,6 +6,10 @@ const TAG_ALIASES: Record<string, string> = {
   magefedt: 'magefett',
   magevekt: 'magefett',
   'ultraprosessert mat': 'ultraprosessert',
+  vektoppgang: 'vektøkning',
+  alder: 'aldring',
+  'kaldt vann': 'kaldtvannsbading',
+  'kunstig søtning': 'søtningsmidler',
 };
 
 function normalizeTags(tags: string[]): string[] {

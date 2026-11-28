@@ -4,10 +4,10 @@ A personal weight-loss education site written in Norwegian. No miracle cures, no
 
 ## What it covers
 
-- **Kalorier** — how energy balance works, TDEE, calorie counting, protein targets, and why aggressive deficits backfire
+- **Kalorier** — how energy balance works, TDEE, calorie counting, protein targets, and why aggressive deficits backfire. The TDEE calculator lives here.
 - **Mat** — macronutrients, why fat isn't the enemy, ultra-processed food, the migrating motor complex (MMC), and the effect of emulsifiers on the small intestine and low-grade inflammation
 - **Fremgang** — a live weight chart fed from a personal CSV, showing the actual journey over time
-- **Kalkulatorer** — TDEE and BMI calculators
+- **Kalkulatorer** — BMI and macro calculators
 
 ## Who it's for
 

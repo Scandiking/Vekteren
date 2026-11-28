@@ -1,6 +1,8 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { totalLoss } from '../config';
+import { formatKg, getWeightStats } from '../lib/weightStats';
+
+const { totalLoss } = getWeightStats();
 
 const prinsipper = [
   {
@@ -89,7 +91,7 @@ const prinsipper = [
         <h2 class="section-title">Jeg er ikke ekspert. Hvorfor høre på meg?</h2>
         <p class="text-lg text-gray-600 dark:text-gray-400 leading-relaxed mb-6">
           Jeg heter Kris, og dette nettstedet er ikke skrevet av en ernæringsfysiolog eller personlig trener.
-          Det er skrevet av en vanlig person som faktisk gikk ned {totalLoss > 0 ? `${totalLoss} kg` : 'mye'} – sakte, bærekraftig, og uten å ofre matgleden.
+          Det er skrevet av en vanlig person som faktisk gikk ned {totalLoss > 0 ? `${formatKg(totalLoss)} kg` : 'mye'} – sakte, bærekraftig, og uten å ofre matgleden.
         </p>
         <p class="text-lg text-gray-600 dark:text-gray-400 leading-relaxed mb-8">
           Det jeg skriver her er basert på det som faktisk fungerte for meg, supplert med det vitenskapen sier.
@@ -106,13 +108,13 @@ const prinsipper = [
   </section>
 
   <!-- Tools CTA -->
-  <section class="bg-orange-500">
+  <section class="bg-orange-700">
     <div class="max-w-6xl mx-auto px-4 sm:px-6 py-16 text-center">
       <h2 class="text-3xl sm:text-4xl font-extrabold text-white mb-4">Vet du hva kroppen din trenger?</h2>
       <p class="text-orange-100 text-lg mb-8 max-w-xl mx-auto">
         Bruk kalkulatorene våre til å finne ditt daglige energibehov, BMI og en fornuftig makrofordeling.
       </p>
-      <a href="/kalkulatorer" class="inline-flex items-center gap-2 px-8 py-4 bg-white text-orange-600 font-bold rounded-lg hover:bg-orange-50 transition-colors">
+      <a href="/kalkulatorer" class="inline-flex items-center gap-2 px-8 py-4 bg-white text-orange-700 font-bold rounded-lg hover:bg-orange-50 transition-colors">
         Åpne kalkulatorer
         <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
           <path stroke-linecap="round" stroke-linejoin="round" d="M17 8l4 4m0 0l-4 4m4-4H3" />

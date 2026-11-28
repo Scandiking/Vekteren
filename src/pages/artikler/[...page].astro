@@ -31,12 +31,6 @@ function sizeToken(globalIndex: number): SizeToken {
   return 'normal';
 }
 
-// Reserve an ad-slot placeholder after every 3rd "big" tile (i.e. every 18 articles
-// after the featured one), so a future ad unit has a pre-sized home in the grid.
-function isAdSlotAfter(globalIndex: number): boolean {
-  return globalIndex > 0 && globalIndex % 18 === 0;
-}
-
 const pageNumbers = Array.from({ length: page.lastPage }, (_, i) => i + 1);
 const pageUrl = (n: number) => (n === 1 ? '/artikler' : `/artikler/${n}`);
 const title = page.currentPage === 1 ? 'Artikler' : `Artikler – side ${page.currentPage}`;
@@ -124,24 +118,9 @@ const title = page.currentPage === 1 ? 'Artikler' : `Artikler – side ${page.cu
 
             <div id="paged-feed">
               <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-6 items-start">
-                {page.data.flatMap((artikkel, i) => {
-                  const globalIndex = page.start + i;
-                  const tile = <ArticleCard artikkel={artikkel} size={sizeToken(globalIndex)} />;
-
-                  if (isAdSlotAfter(globalIndex)) {
-                    // AD SLOT: reserved for future ad unit
-                    return [
-                      tile,
-                      <div
-                        class="hidden lg:flex lg:col-span-2 items-center justify-center rounded-xl border border-dashed border-gray-300 dark:border-gray-700 text-xs text-gray-400 dark:text-gray-600"
-                        aria-hidden="true"
-                      >
-                        Annonseplass
-                      </div>,
-                    ];
-                  }
-                  return [tile];
-                })}
+                {page.data.map((artikkel, i) => (
+                  <ArticleCard artikkel={artikkel} size={sizeToken(page.start + i)} />
+                ))}
               </div>
 
               {page.lastPage > 1 && (
@@ -153,7 +132,7 @@ const title = page.currentPage === 1 ? 'Artikler' : `Artikler – side ${page.cu
                   )}
                   {pageNumbers.map(n => (
                     n === page.currentPage ? (
-                      <span aria-current="page" class="px-3 py-2 rounded-lg text-sm font-semibold bg-orange-500 text-white">{n}</span>
+                      <span aria-current="page" class="px-3 py-2 rounded-lg text-sm font-semibold bg-orange-500 dark:bg-orange-700 text-white">{n}</span>
                     ) : (
                       <a href={pageUrl(n)} class="px-3 py-2 rounded-lg text-sm font-medium text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors">{n}</a>
                     )
@@ -181,6 +160,7 @@ const title = page.currentPage === 1 ? 'Artikler' : `Artikler – side ${page.cu
     description: string;
     tags: string[];
     cardTags: string[];
+    text: string;
     date: string;
     image: { src: string; alt: string } | null;
   }
@@ -213,7 +193,7 @@ const title = page.currentPage === 1 ? 'Artikler' : `Artikler – side ${page.cu
   // Mirrors the "normal" size of ArticleCard.astro.
   function renderCard(a: IndexEntry): HTMLAnchorElement {
     const card = el('a', 'group relative flex flex-col overflow-hidden rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 shadow-sm hover:border-orange-500/50 transition-all duration-200 hover:-translate-y-1 lg:col-span-2');
-    card.href = `/artikler/${a.slug}`;
+    card.href = `/artikler/${a.slug}/`;
 
     if (a.image) {
       const wrap = el('div', 'w-full overflow-hidden');
@@ -256,7 +236,8 @@ const title = page.currentPage === 1 ? 'Artikler' : `Artikler – side ${page.cu
 
     const index = await loadIndex();
     const matches = index.filter(a => {
-      const matchesText = query === '' || a.title.toLowerCase().includes(query) || a.description.toLowerCase().includes(query);
+      const matchesText = query === '' || [a.title, a.description, a.tags.join(' '), a.text]
+        .some(field => field.toLowerCase().includes(query));
       const matchesTags = [...selectedTags].every(t => a.tags.includes(t));
       return matchesText && matchesTags;
     });
@@ -292,10 +273,9 @@ const title = page.currentPage === 1 ? 'Artikler' : `Artikler – side ${page.cu
       const selected = !selectedTags.has(tag);
       if (selected) selectedTags.add(tag);
       else selectedTags.delete(tag);
-      chip.classList.toggle('bg-orange-500', selected);
-      chip.classList.toggle('text-white', selected);
-      chip.classList.toggle('dark:bg-orange-500', selected);
-      chip.classList.toggle('dark:text-white', selected);
+      // Same dark orange in both modes so white text keeps 4.5:1 contrast.
+      chip.classList.toggle('!bg-orange-700', selected);
+      chip.classList.toggle('!text-white', selected);
       chip.setAttribute('aria-pressed', String(selected));
       applyFilter();
     });

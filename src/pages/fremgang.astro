@@ -1,9 +1,10 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import WeightChart from '../components/WeightChart.astro';
-import { siteConfig, totalLoss } from '../config';
+import { formatDate, formatKg, formatMonthYear, getWeightStats } from '../lib/weightStats';
 
-// TODO: Fill in siteConfig in src/config.ts with your actual numbers
+const stats = getWeightStats();
+const yearsText = stats.years === 1 ? 'Over ett år' : `Over ${stats.years} år`;
 ---
 
 <BaseLayout title="Min fremgang" description="Kris sin vektnedgangsreise – data, graf og erfaringer fra prosessen.">
@@ -24,25 +25,26 @@ import { siteConfig, totalLoss } from '../config';
         <div class="card text-center">
           <p class="text-xs uppercase tracking-widest text-gray-400 dark:text-gray-500 mb-1">Startvekt</p>
           <p class="text-3xl font-extrabold text-gray-900 dark:text-white">
-            {siteConfig.startWeight > 0 ? `${siteConfig.startWeight} kg` : '–'}
+            {formatKg(stats.startWeight)} kg
           </p>
         </div>
         <div class="card text-center">
-          <p class="text-xs uppercase tracking-widest text-gray-400 dark:text-gray-500 mb-1">Totalt nedgang</p>
+          <p class="text-xs uppercase tracking-widest text-gray-400 dark:text-gray-500 mb-1">Total nedgang</p>
           <p class="text-3xl font-extrabold text-orange-500">
-            {totalLoss > 0 ? `${totalLoss} kg` : '–'}
+            {stats.totalLoss > 0 ? `${formatKg(stats.totalLoss)} kg` : '–'}
           </p>
         </div>
         <div class="card text-center">
           <p class="text-xs uppercase tracking-widest text-gray-400 dark:text-gray-500 mb-1">Nåværende vekt</p>
           <p class="text-3xl font-extrabold text-gray-900 dark:text-white">
-            {siteConfig.currentWeight > 0 ? `${siteConfig.currentWeight} kg` : '–'}
+            {formatKg(stats.current.kg)} kg
           </p>
+          <p class="text-xs text-gray-500 dark:text-gray-400 mt-1">{formatDate(stats.current.date)}</p>
         </div>
         <div class="card text-center">
           <p class="text-xs uppercase tracking-widest text-gray-400 dark:text-gray-500 mb-1">Tid</p>
           <p class="text-3xl font-extrabold text-gray-900 dark:text-white">
-            {siteConfig.durationMonths > 0 ? `${siteConfig.durationMonths} mnd` : '–'}
+            {stats.months} mnd
           </p>
         </div>
       </div>
@@ -60,7 +62,7 @@ import { siteConfig, totalLoss } from '../config';
       <div class="card mb-12 border-orange-500/40 bg-orange-50 dark:bg-orange-500/5">
         <h2 class="text-xl font-bold text-gray-900 dark:text-white mb-3">Et ord om tempo</h2>
         <p class="text-gray-700 dark:text-gray-300 leading-relaxed mb-3">
-          Ja, dette har tatt tid. Over to år, med et snitt på rundt <strong>0,2 kg per uke</strong>.
+          Ja, dette har tatt tid. {yearsText}, med et snitt på rundt <strong>{formatKg(stats.kgPerWeek, 2)} kg per uke</strong>.
           Ikke 5 kg på 14 dager, ikke en kur, ikke en klubb med ukentlige veieseremonier.
           Bare jevn, kjedelig, bærekraftig fremgang.
         </p>
@@ -72,8 +74,11 @@ import { siteConfig, totalLoss } from '../config';
           deg mer enn du gikk ned, og syklusen starter på nytt.
         </p>
         <p class="text-gray-600 dark:text-gray-400 text-sm leading-relaxed">
-          Grafen under er ikke imponerende på Instagram. Men den er ekte – og den peker nedover
-          uten å ha pekt oppover igjen. Det er det eneste som faktisk betyr noe.
+          Grafen over er ikke imponerende på Instagram. Men den er ekte, også når den går feil vei.
+          {stats.current.kg > stats.lowest.kg
+            ? `Laveste måling var ${formatKg(stats.lowest.kg)} kg i ${formatMonthYear(stats.lowest.date)}, og siden har vekten gått opp igjen. `
+            : ''}
+          Over tid peker den nedover, og det er det som betyr noe.
         </p>
       </div>
 
@@ -83,7 +88,7 @@ import { siteConfig, totalLoss } from '../config';
 
         <div class="space-y-6">
           <div class="flex gap-4">
-            <div class="flex-shrink-0 w-8 h-8 rounded-full bg-orange-500 text-white flex items-center justify-center font-bold text-sm">1</div>
+            <div class="flex-shrink-0 w-8 h-8 rounded-full bg-orange-500 dark:bg-orange-700 text-white flex items-center justify-center font-bold text-sm">1</div>
             <div>
               <h3 class="font-bold text-gray-900 dark:text-white mb-1">Jeg begynte å telle kalorier</h3>
               <p class="text-gray-600 dark:text-gray-400 text-sm leading-relaxed">
@@ -94,7 +99,7 @@ import { siteConfig, totalLoss } from '../config';
           </div>
 
           <div class="flex gap-4">
-            <div class="flex-shrink-0 w-8 h-8 rounded-full bg-orange-500 text-white flex items-center justify-center font-bold text-sm">2</div>
+            <div class="flex-shrink-0 w-8 h-8 rounded-full bg-orange-500 dark:bg-orange-700 text-white flex items-center justify-center font-bold text-sm">2</div>
             <div>
               <h3 class="font-bold text-gray-900 dark:text-white mb-1">Jeg tok det sakte</h3>
               <p class="text-gray-600 dark:text-gray-400 text-sm leading-relaxed">
@@ -105,7 +110,7 @@ import { siteConfig, totalLoss } from '../config';
           </div>
 
           <div class="flex gap-4">
-            <div class="flex-shrink-0 w-8 h-8 rounded-full bg-orange-500 text-white flex items-center justify-center font-bold text-sm">3</div>
+            <div class="flex-shrink-0 w-8 h-8 rounded-full bg-orange-500 dark:bg-orange-700 text-white flex items-center justify-center font-bold text-sm">3</div>
             <div>
               <h3 class="font-bold text-gray-900 dark:text-white mb-1">Jeg spiste nok protein og fett</h3>
               <p class="text-gray-600 dark:text-gray-400 text-sm leading-relaxed">
@@ -116,7 +121,7 @@ import { siteConfig, totalLoss } from '../config';
           </div>
 
           <div class="flex gap-4">
-            <div class="flex-shrink-0 w-8 h-8 rounded-full bg-orange-500 text-white flex items-center justify-center font-bold text-sm">4</div>
+            <div class="flex-shrink-0 w-8 h-8 rounded-full bg-orange-500 dark:bg-orange-700 text-white flex items-center justify-center font-bold text-sm">4</div>
             <div>
               <h3 class="font-bold text-gray-900 dark:text-white mb-1">Jeg trente jevnlig</h3>
               <p class="text-gray-600 dark:text-gray-400 text-sm leading-relaxed">

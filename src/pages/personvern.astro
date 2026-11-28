@@ -6,9 +6,9 @@ import BaseLayout from '../layouts/BaseLayout.astro';
   title="Personvernerklæring"
   description="Personvernerklæring for Vekteren – informasjon om hvilke data vi samler inn og hvordan de brukes."
 >
-  <main class="max-w-2xl mx-auto px-4 py-12">
+  <div class="max-w-2xl mx-auto px-4 py-12">
     <h1 class="text-3xl font-bold mb-2">Personvernerklæring</h1>
-    <p class="text-sm text-gray-500 dark:text-gray-400 mb-10">Sist oppdatert: april 2025</p>
+    <p class="text-sm text-gray-500 dark:text-gray-400 mb-10">Sist oppdatert: november 2026</p>
 
     <div class="prose dark:prose-invert max-w-none space-y-8">
 
@@ -39,6 +39,22 @@ import BaseLayout from '../layouts/BaseLayout.astro';
           <a href="https://policies.google.com/technologies/partner-sites" target="_blank" rel="noopener">Googles retningslinjer</a>.
         </p>
 
+        <h3>OneSignal (varsler om nye artikler)</h3>
+        <p>
+          Knappen «Varsle meg om nye artikler» bruker tjenesten OneSignal til å sende
+          nettleservarsler. OneSignal-skriptet lastes på alle sider. Det lagrer en
+          anonym enhets-ID og innstillinger i nettleserens <code>localStorage</code> og
+          IndexedDB, og sender tekniske data som nettlesertype, språk og tidssone til
+          OneSignals servere.
+        </p>
+        <p>
+          Hvis du slår på varsler, får nettleseren din et push-abonnement som OneSignal
+          lagrer slik at vi kan sende deg varsel når en ny artikkel publiseres. Du kan
+          slå av varslene når som helst i nettleserens innstillinger for nettstedet. Les
+          <a href="https://onesignal.com/privacy_policy" target="_blank" rel="noopener">OneSignals personvernerklæring</a>
+          for detaljer.
+        </p>
+
         <h3>Vercel (hosting)</h3>
         <p>
           Nettstedet er hostet på Vercel. Vercel kan samle inn anonymiserte trafikkdata (IP-adresse,
@@ -53,7 +69,8 @@ import BaseLayout from '../layouts/BaseLayout.astro';
         <p>
           Vekteren setter ingen egne cookies. Fargetemavalget ditt (lyst/mørkt) lagres i
           nettleserens <code>localStorage</code> – dette forlater aldri nettleseren din og
-          sendes ikke til noen server.
+          sendes ikke til noen server. OneSignal lagrer også data i <code>localStorage</code>
+          og IndexedDB, som beskrevet over.
         </p>
         <p>
           Google AdSense kan sette egne tredjeparts-cookies i nettleseren din for
@@ -93,5 +110,5 @@ import BaseLayout from '../layouts/BaseLayout.astro';
       </section>
 
     </div>
-  </main>
+  </div>
 </BaseLayout>
