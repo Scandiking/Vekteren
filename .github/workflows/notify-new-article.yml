@@ -49,8 +49,7 @@ jobs:
           PLAYER_IDS='[]'
           OFFSET=0
           while :; do
-            RESPONSE=$(curl -s -w "
-%{http_code}"               "https://onesignal.com/api/v1/players?app_id=$ONESIGNAL_APP_ID&limit=300&offset=$OFFSET"               -H "Authorization: Basic $ONESIGNAL_REST_API_KEY")
+            RESPONSE=$(curl -s -w '\n%{http_code}' "https://onesignal.com/api/v1/players?app_id=$ONESIGNAL_APP_ID&limit=300&offset=$OFFSET" -H "Authorization: Basic $ONESIGNAL_REST_API_KEY")
             STATUS=$(echo "$RESPONSE" | tail -n1)
             BODY=$(echo "$RESPONSE" | sed '$d')
             if [ "$STATUS" -ge 400 ] || ! echo "$BODY" | jq -e '.players | type == "array"' > /dev/null; then
@@ -79,11 +78,10 @@ jobs:
             # include_player_ids accepts at most 2000 IDs per notification.
             for BATCH in $(echo "$PLAYER_IDS" | jq -c '[range(0; length; 2000) as $i | .[$i:$i+2000]] | .[]'); do
               # Build the payload with jq so quotes or backslashes in the title can't break the JSON.
-              PAYLOAD=$(jq -cn                 --arg app_id "$ONESIGNAL_APP_ID"                 --arg title "$TITLE"                 --arg url "$URL"                 --argjson ids "$BATCH"                 '{app_id: $app_id, include_player_ids: $ids,
+              PAYLOAD=$(jq -cn --arg app_id "$ONESIGNAL_APP_ID" --arg title "$TITLE" --arg url "$URL" --argjson ids "$BATCH"                 '{app_id: $app_id, include_player_ids: $ids,
                   headings: {en: "Ny artikkel på Vekteren", no: "Ny artikkel på Vekteren"},
                   contents: {en: $title, no: $title}, url: $url}')
-              RESPONSE=$(curl -s -w "
-%{http_code}" -X POST "https://onesignal.com/api/v1/notifications"                 -H "Authorization: Basic $ONESIGNAL_REST_API_KEY"                 -H "Content-Type: application/json"                 -d "$PAYLOAD")
+              RESPONSE=$(curl -s -w '\n%{http_code}' -X POST "https://onesignal.com/api/v1/notifications" -H "Authorization: Basic $ONESIGNAL_REST_API_KEY" -H "Content-Type: application/json" -d "$PAYLOAD")
               STATUS=$(echo "$RESPONSE" | tail -n1)
               BODY=$(echo "$RESPONSE" | sed '$d')
               echo "$BODY"
